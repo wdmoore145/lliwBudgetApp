@@ -1,0 +1,30 @@
+Date: 2026-05-31
+
+== Summary ==
+First session. Started Will's personal budget app from scratch.
+
+== Decisions ==
+- Stack: React + Vite (SPA, no backend needed)
+- Storage: localStorage under key "wills_budget"
+- Two pages: Planning Page (/plan) and Viewing Page (/)
+- Data model: months > categories > subcategories > items
+  - Each month stores its own categories/subcategories (allocated amounts) and a flat items array
+  - Items have: name, vendor, amount, subcategoryId
+
+== What was built ==
+- Full project scaffold (package.json, vite.config.js, index.html)
+- src/utils/storage.js — all localStorage read/write helpers
+- src/pages/PlanningPage.jsx — create/edit monthly budget plan; prefills from last month if no current month exists
+- src/pages/ViewingPage.jsx — shows all categories and subcategories with Spent/Allowed amounts and progress bars; month selector dropdown; + FAB to open add item modal
+- src/components/AddItemModal.jsx — modal form: item name, vendor, amount, subcategory (grouped by category)
+- src/index.css — dark theme UI
+- src/App.jsx + src/main.jsx — routing setup
+
+== Verified ==
+- Production build passes (vite build, 0 errors)
+
+== Next Session Ideas ==
+- Item history / log view per subcategory
+- Delete/edit existing items
+- Monthly summary totals at the top of Viewing Page
+- Export data to CSV

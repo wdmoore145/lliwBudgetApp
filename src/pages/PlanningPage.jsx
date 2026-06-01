@@ -1,0 +1,176 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getMonths, saveMonth, currentMonthKey } from '../utils/storage';
+
+function generateId() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+function blankMonth(key, prefill = null) {
+  return {
+    key,
+    label: formatLabel(key),
+    categories: prefill
+      ? prefill.categories.map(cat => ({
+          ...cat,
+          id: generateId(),
+          subcategories: cat.subcategories.map(sub => ({
+            ...sub,
+            id: generateId(),
+          })),
+        }))
+      : [],
+    items: [],
+  };
+}
+
+function formatLabel(key) {
+  const [year, month] = key.split('-');
+  return new Date(year, month - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+}
+
+export default function PlanningPage() {
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const key = currentMonthKey();
+    const months = getMonths();
+    const existing = months.find(m => m.key === key);
+    if (existing) {
+      setMonth(existing);
+    } else {
+      const last = months[months.length - 1] || null;
+      setMonth(blankMonth(key, last));
+    }
+  }, []);
+
+  function addCategory() {
+    setMonth(m => ({
+      ...m,
+      categories: [...m.categories, { id: generateId(), name: '', subcategories: [] }],
+    }));
+  }
+
+  function updateCategoryName(catId, name) {
+    setMonth(m => ({
+      ...m,
+      categories: m.categories.map(c => c.id === catId ? { ...c, name } : c),
+    }));
+  }
+
+  function removeCategory(catId) {
+    setMonth(m => ({ ...m, categories: m.categories.filter(c => c.id !== catId) }));
+  }
+
+  function addSubcategory(catId) {
+    setMonth(m => ({
+      ...m,
+      categories: m.categories.map(c =>
+        c.id === catId
+          ? { ...c, subcategories: [...c.subcategories, { id: generateId(), name: '', allocated: '' }] }
+          : c
+      ),
+    }));
+  }
+
+  function updateSubcategory(catId, subId, field, value) {
+    setMonth(m => ({
+      ...m,
+      categories: m.categories.map(c =>
+        c.id === catId
+          ? {
+              ...c,
+              subcategories: c.subcategories.map(s =>
+                s.id === subId ? { ...s, [field]: value } : s
+              ),
+            }
+          : c
+      ),
+    }));
+  }
+
+  function removeSubcategory(catId, subId) {
+    setMonth(m => ({
+      ...m,
+      categories: m.categories.map(c =>
+        c.id === catId
+          ? { ...c, subcategories: c.subcategories.filter(s => s.id !== subId) }
+          : c
+      ),
+    }));
+  }
+
+  function handleSave() {
+    setSaving(true);
+    saveMonth(month);
+    setTimeout(() => navigate('/'), 300);
+  }
+
+  if (!month) return <div className="loading">Loading...</div>;
+
+  const totalAllocated = month.categories
+    .flatMap(c => c.subcategories)
+    .reduce((sum, s) => sum + (parseFloat(s.allocated) || 0), 0);
+
+  return (
+    <div className="page planning-page">
+      <header className="page-header">
+        <h1>Plan: {month.label}</h1>
+        <div className="header-meta">Total Allocated: <strong>${totalAllocated.toFixed(2)}</strong></div>
+      </header>
+
+      <div className="categories-list">
+        {month.categories.map(cat => (
+          <div key={cat.id} className="category-block">
+            <div className="category-header">
+              <input
+                className="category-name-input"
+                placeholder="Category name"
+                value={cat.name}
+                onChange={e => updateCategoryName(cat.id, e.target.value)}
+              />
+              <button className="btn-icon danger" onClick={() => removeCategory(cat.id)} title="Remove category">✕</button>
+            </div>
+
+            <div className="subcategories">
+              {cat.subcategories.map(sub => (
+                <div key={sub.id} className="subcategory-row">
+                  <input
+                    className="sub-name-input"
+                    placeholder="Subcategory name"
+                    value={sub.name}
+                    onChange={e => updateSubcategory(cat.id, sub.id, 'name', e.target.value)}
+                  />
+                  <div className="sub-amount-wrap">
+                    <span className="dollar-sign">$</span>
+                    <input
+                      className="sub-amount-input"
+                      placeholder="0.00"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={sub.allocated}
+                      onChange={e => updateSubcategory(cat.id, sub.id, 'allocated', e.target.value)}
+                    />
+                  </div>
+                  <button className="btn-icon danger" onClick={() => removeSubcategory(cat.id, sub.id)} title="Remove">✕</button>
+                </div>
+              ))}
+              <button className="btn-add-sub" onClick={() => addSubcategory(cat.id)}>+ Add Subcategory</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <button className="btn-add-category" onClick={addCategory}>+ Add Category</button>
+
+      <div className="planning-actions">
+        <button className="btn-primary" onClick={handleSave} disabled={saving}>
+          {saving ? 'Saving...' : 'Save & View Budget'}
+        </button>
+      </div>
+    </div>
+  );
+}
