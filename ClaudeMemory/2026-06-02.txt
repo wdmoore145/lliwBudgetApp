@@ -1,0 +1,65 @@
+Date: 2026-06-02
+
+## Session Summary
+
+### Feature Added: Subcategory Item Drilldown
+
+**Request:** User wanted to click on a subcategory card and see all items that have been added to it.
+
+**Changes Made:**
+1. `src/utils/storage.js` — Added `getItemsForSubcategory(monthKey, subcategoryId)` utility function that filters month items by subcategory ID.
+2. `src/pages/ViewingPage.jsx` — Made subcategory cards clickable; clicking opens a bottom sheet panel listing all items in that subcategory (name, vendor, amount). Items can be deleted from this panel. Panel closes by clicking the X or tapping the overlay.
+3. `src/index.css` — Added styles for `.sub-card-clickable` hover state and the `.drilldown-panel` bottom sheet (overlay, panel, item rows, close/delete buttons).
+
+**Decisions:**
+- Used a bottom sheet (slides up from bottom) rather than a modal, which feels more natural for a list view.
+- Clicking the overlay dismisses the panel.
+- Delete button on each item row allows removal directly from the drilldown view.
+- Drilldown refreshes in real-time if an item is added via the + modal while the panel is open for the same subcategory.
+
+---
+
+### Feature Added: Date Field + Item Detail View
+
+**Request:** Add a date field when adding items (default today, editable). In the drilldown list show name/date/price. Clicking an item shows full detail.
+
+**Changes Made:**
+1. `src/components/AddItemModal.jsx` — Added a date field defaulting to today's date (YYYY-MM-DD). Stored on the item object.
+2. `src/pages/ViewingPage.jsx` — Drilldown list now shows name, date, and amount per row. Clicking a row opens an item detail panel showing all fields (amount, date, vendor, subcategory, category) with a Delete button. A "← Back" button returns to the list.
+3. `src/index.css` — Added styles for clickable drilldown rows, item detail grid rows, back button, and danger delete button.
+
+**Decisions:**
+- Detail panel reuses the same bottom sheet overlay; "← Back" returns to the list rather than closing entirely.
+- Delete is surfaced on the detail view only (not on the list row) to prevent accidental taps.
+
+---
+
+### Feature Added: Income Section
+
+**Request:** Add an income section at the top of the categories. User can add income entries and view them. Total summary updated to show Spent / Allocated / Income.
+
+**Changes Made:**
+1. `src/utils/storage.js` — Added `addIncome`, `deleteIncome`, `getIncomeItems`, `getTotalIncome` functions. Income stored as `month.income[]` with fields: source, amount, date, id.
+2. `src/components/AddIncomeModal.jsx` — New modal with fields: Source, Amount, Date (defaults today).
+3. `src/pages/ViewingPage.jsx` — Income section added at top of categories view with a summary card (click to see entries) and a + button. Total summary now shows Spent / Allocated / Income with a color legend. Income panel and income detail panel follow the same bottom-sheet pattern as expense drilldowns.
+4. `src/index.css` — Income uses teal (#4ecdc4) as its accent color throughout. Added styles for income section, summary legend, income card, and income amounts.
+
+**Decisions:**
+- Income is teal-colored to visually distinguish it from expenses (green accent) at a glance.
+- The + button on the income section header adds income directly without opening the list first.
+- Delete is only on the detail view, consistent with expense items.
+
+---
+
+### Feature Updated: Progress Bar Redesign
+
+**Request:** Redesign the total summary progress bar. Bar length = income. Show spent (green) and remaining allocated (muted) as stacked segments. Red states: over allocated but within income = red segment after green; over income = entire bar red. Subcategory bars unchanged except turn red when over budget (already existed).
+
+**Changes Made:**
+1. `src/pages/ViewingPage.jsx` — Computed bar segments: greenPct (spent up to allocated), redPct (spent over allocated up to income), remainPct (unspent allocated). Full red when overIncome. Replaced single progress-fill div with multi-segment divs.
+2. `src/index.css` — Added `.total-summary-track` (flex display), `.seg-fill`, `.seg-spent`, `.seg-danger`, `.seg-alloc`. Updated legend dots to match new colors.
+
+**Decisions:**
+- Bar segments sit side by side (Option B confirmed by user after mockup review).
+- When no income is entered yet, bar falls back to empty (all segments 0%).
+- Subcategory bars left untouched — `progress-over` class already turns them red.

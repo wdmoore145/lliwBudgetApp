@@ -45,6 +45,13 @@ export function deleteItem(monthKey, itemId) {
   save(data);
 }
 
+// Returns items for a specific subcategory
+export function getItemsForSubcategory(monthKey, subcategoryId) {
+  const month = getMonth(monthKey);
+  if (!month) return [];
+  return (month.items || []).filter(i => i.subcategoryId === subcategoryId);
+}
+
 // Returns { subcategoryId: totalSpent }
 export function getSpendingBySubcategory(monthKey) {
   const month = getMonth(monthKey);
@@ -53,6 +60,32 @@ export function getSpendingBySubcategory(monthKey) {
     acc[item.subcategoryId] = (acc[item.subcategoryId] || 0) + parseFloat(item.amount);
     return acc;
   }, {});
+}
+
+export function addIncome(monthKey, entry) {
+  const data = load();
+  const month = data.months.find(m => m.key === monthKey);
+  if (!month) return;
+  if (!month.income) month.income = [];
+  month.income.push({ ...entry, id: Date.now().toString() });
+  save(data);
+}
+
+export function deleteIncome(monthKey, incomeId) {
+  const data = load();
+  const month = data.months.find(m => m.key === monthKey);
+  if (!month) return;
+  month.income = (month.income || []).filter(i => i.id !== incomeId);
+  save(data);
+}
+
+export function getIncomeItems(monthKey) {
+  const month = getMonth(monthKey);
+  return (month?.income || []);
+}
+
+export function getTotalIncome(monthKey) {
+  return getIncomeItems(monthKey).reduce((sum, e) => sum + parseFloat(e.amount), 0);
 }
 
 export function currentMonthKey() {

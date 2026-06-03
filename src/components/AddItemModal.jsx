@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-export default function AddItemModal({ month, onAdd, onClose }) {
-  const [form, setForm] = useState({ name: '', vendor: '', amount: '', subcategoryId: '' });
-  const [error, setError] = useState('');
+function todayString() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
 
-  const allSubs = month.categories.flatMap(cat =>
-    cat.subcategories.map(sub => ({ ...sub, categoryName: cat.name }))
-  );
+export default function AddItemModal({ month, onAdd, onClose }) {
+  const [form, setForm] = useState({ name: '', vendor: '', amount: '', subcategoryId: '', date: todayString() });
+  const [error, setError] = useState('');
 
   function handle(field, value) {
     setForm(f => ({ ...f, [field]: value }));
@@ -17,6 +18,7 @@ export default function AddItemModal({ month, onAdd, onClose }) {
     if (!form.name.trim()) return setError('Item name is required.');
     if (!form.amount || isNaN(form.amount) || parseFloat(form.amount) <= 0) return setError('Enter a valid amount.');
     if (!form.subcategoryId) return setError('Select a subcategory.');
+    if (!form.date) return setError('Select a date.');
     onAdd({ ...form, amount: parseFloat(form.amount).toFixed(2) });
     onClose();
   }
@@ -43,6 +45,10 @@ export default function AddItemModal({ month, onAdd, onClose }) {
               <span className="dollar-sign">$</span>
               <input type="number" min="0" step="0.01" placeholder="0.00" value={form.amount} onChange={e => handle('amount', e.target.value)} />
             </div>
+          </label>
+          <label>
+            Date
+            <input type="date" value={form.date} onChange={e => handle('date', e.target.value)} />
           </label>
           <label>
             Subcategory

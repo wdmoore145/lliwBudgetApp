@@ -1,0 +1,5 @@
+Run this from the project folder:
+
+    npm run dev
+
+Then open: http://localhost:5173
