@@ -1,13 +1,30 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import ViewingPage from './pages/ViewingPage';
 import PlanningPage from './pages/PlanningPage';
+import GoalsPage from './pages/GoalsPage';
+import CalendarPage from './pages/CalendarPage';
+import TabBar from './components/TabBar';
 import './index.css';
+
+function TabLayout() {
+  return (
+    <>
+      <Outlet />
+      <TabBar />
+    </>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<ViewingPage />} />
+        <Route element={<TabLayout />}>
+          <Route path="/" element={<ViewingPage />} />
+          <Route path="/goals" element={<GoalsPage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+        </Route>
+        {/* No tab bar here: switching tabs mid-edit would lose unsaved changes */}
         <Route path="/plan" element={<PlanningPage />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

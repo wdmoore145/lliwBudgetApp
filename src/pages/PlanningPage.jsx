@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMonths, saveMonth, currentMonthKey } from '../utils/storage';
+import { getMonths, saveMonth } from '../utils/storage';
+import { currentMonthKey, formatMonth } from '../utils/dates';
 
 function generateId() {
   return Math.random().toString(36).slice(2, 9);
@@ -9,7 +10,7 @@ function generateId() {
 function blankMonth(key, prefill = null) {
   return {
     key,
-    label: formatLabel(key),
+    label: formatMonth(key),
     categories: prefill
       ? prefill.categories.map(cat => ({
           ...cat,
@@ -22,11 +23,6 @@ function blankMonth(key, prefill = null) {
       : [],
     items: [],
   };
-}
-
-function formatLabel(key) {
-  const [year, month] = key.split('-');
-  return new Date(year, month - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
 }
 
 export default function PlanningPage() {

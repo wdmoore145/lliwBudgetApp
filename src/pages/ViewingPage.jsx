@@ -3,17 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import {
   getMonths, getMonth, addItem, deleteItem,
   addIncome, deleteIncome, getIncomeItems, getTotalIncome,
-  getSpendingBySubcategory, getItemsForSubcategory, currentMonthKey
+  getSpendingBySubcategory, getItemsForSubcategory,
+  getGoals, addContribution, getGoalTotal
 } from '../utils/storage';
+import { currentMonthKey, formatDate, todayString } from '../utils/dates';
 import AddItemModal from '../components/AddItemModal';
 import AddIncomeModal from '../components/AddIncomeModal';
+import AddMoneyModal from '../components/AddMoneyModal';
 import CategoryRing from '../components/CategoryRing';
-
-function formatDate(dateStr) {
-  if (!dateStr) return '—';
-  const [y, m, d] = dateStr.split('-');
-  return `${m}/${d}/${y}`;
-}
+import GoalRing from '../components/GoalRing';
 
 export default function ViewingPage() {
   const navigate = useNavigate();
@@ -28,6 +26,8 @@ export default function ViewingPage() {
   const [selectedItem, setSelectedItem] = useState(null); // expense item
   const [incomePanel, setIncomePanel] = useState(false);  // show income list
   const [selectedIncome, setSelectedIncome] = useState(null); // income entry detail
+  const [goals, setGoals] = useState(getGoals);
+  const [fundingGoal, setFundingGoal] = useState(null);   // goal being added to
 
   function reload(key) {
     const m = getMonth(key);
@@ -87,6 +87,11 @@ export default function ViewingPage() {
     setSelectedIncome(null);
   }
 
+  function handleAddMoney(amount) {
+    addContribution(fundingGoal.id, { monthKey: selectedMonthKey, amount, date: todayString() });
+    setGoals(getGoals());
+  }
+
   function openDrilldown(sub) {
     setDrilldown({ sub, items: getItemsForSubcategory(selectedMonthKey, sub.id) });
     setSelectedItem(null);
@@ -123,6 +128,7 @@ export default function ViewingPage() {
   );
 
   const incomeItems = getIncomeItems(selectedMonthKey);
+  const totalToGoals = goals.reduce((sum, g) => sum + getGoalTotal(g, selectedMonthKey), 0);
 
   return (
     <div className="page viewing-page">
@@ -197,6 +203,23 @@ export default function ViewingPage() {
             </span>
             <span className="income-summary-arrow">›</span>
           </div>
+        </div>
+
+        {/* Goals */}
+        <div className="category-section">
+          <div className="category-section-header">
+            <h2>Goals</h2>
+            <span className="cat-total">${totalToGoals.toFixed(2)} this month</span>
+          </div>
+          {goals.length === 0 ? (
+            <button className="btn-add-category goals-empty" onClick={() => navigate('/goals')}>+ Create a goal</button>
+          ) : (
+            <div className="ring-grid">
+              {goals.map(goal => (
+                <GoalRing key={goal.id} goal={goal} monthKey={selectedMonthKey} onClick={() => setFundingGoal(goal)} />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Expense categories */}
@@ -379,6 +402,15 @@ export default function ViewingPage() {
           month={month}
           onAdd={handleAddItem}
           onClose={() => setShowModal(false)}
+        />
+      )}
+
+      {fundingGoal && (
+        <AddMoneyModal
+          goalName={fundingGoal.name}
+          monthLabel={month.label}
+          onAdd={handleAddMoney}
+          onClose={() => setFundingGoal(null)}
         />
       )}
 

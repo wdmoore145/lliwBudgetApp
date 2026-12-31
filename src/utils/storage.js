@@ -88,7 +88,58 @@ export function getTotalIncome(monthKey) {
   return getIncomeItems(monthKey).reduce((sum, e) => sum + parseFloat(e.amount), 0);
 }
 
-export function currentMonthKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+// Every purchase from every month, with the name of the subcategory it was filed under.
+export function getAllItems() {
+  return getMonths().flatMap(month => {
+    const subs = month.categories.flatMap(c => c.subcategories);
+    return (month.items || []).map(item => ({
+      ...item,
+      subcategoryName: subs.find(s => s.id === item.subcategoryId)?.name || '',
+    }));
+  });
+}
+
+// Goals sit beside the months rather than inside one, because they build up over time.
+// goal: { id, name, target (null when there is none), contributions: [{ id, monthKey, amount, date }] }
+export function getGoals() {
+  return load().goals || [];
+}
+
+// Adds a goal, or updates the name and target of the one with the same id.
+export function saveGoal({ id, name, target }) {
+  const data = load();
+  if (!data.goals) data.goals = [];
+  const existing = data.goals.find(g => g.id === id);
+  if (existing) Object.assign(existing, { name, target });
+  else data.goals.push({ id: Date.now().toString(), name, target, contributions: [] });
+  save(data);
+}
+
+export function deleteGoal(goalId) {
+  const data = load();
+  data.goals = (data.goals || []).filter(g => g.id !== goalId);
+  save(data);
+}
+
+export function addContribution(goalId, contribution) {
+  const data = load();
+  const goal = (data.goals || []).find(g => g.id === goalId);
+  if (!goal) return;
+  goal.contributions.push({ ...contribution, id: Date.now().toString() });
+  save(data);
+}
+
+export function deleteContribution(goalId, contributionId) {
+  const data = load();
+  const goal = (data.goals || []).find(g => g.id === goalId);
+  if (!goal) return;
+  goal.contributions = goal.contributions.filter(c => c.id !== contributionId);
+  save(data);
+}
+
+// Total put into a goal, for one month or (with no monthKey) for all time.
+export function getGoalTotal(goal, monthKey = null) {
+  return goal.contributions
+    .filter(c => !monthKey || c.monthKey === monthKey)
+    .reduce((sum, c) => sum + parseFloat(c.amount), 0);
 }

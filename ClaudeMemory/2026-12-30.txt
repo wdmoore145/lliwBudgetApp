@@ -25,3 +25,32 @@ Will asked for an icon with a ring going around it instead of the bars, then ask
 
 == Next Session Ideas ==
 - Let Will choose the icon for each subcategory on the Planning Page.
+
+---
+
+== Summary: Goals and Calendar tabs ==
+Added a tab bar with Budget, Goals and Calendar. Built on the branch goals-and-calendar-tabs.
+
+== Request ==
+Will asked for a place to track money, such as a house fund, with an optional goal amount, that can be paid into from the Budget tab for a month and viewed over time. Also a calendar showing what was spent on each day. "Goals" is a temporary name that Will wants to replace.
+
+== Changes ==
+1. src/components/TabBar.jsx (new) - bottom tab bar. Hidden on the Planning Page so unsaved edits aren't lost.
+2. src/pages/GoalsPage.jsx (new) - list of goals; tapping one shows its history by month with running totals.
+3. src/pages/CalendarPage.jsx (new) - month grid with the amount spent on each day; tapping a day lists its purchases.
+4. src/pages/ViewingPage.jsx - Goals section with a ring per goal; tapping one adds money for the month being viewed.
+5. src/components/ - GoalModal, AddMoneyModal, GoalRing and ProgressRing (new). CategoryRing now shares ProgressRing.
+6. src/utils/storage.js - goals are saved in a new "goals" list beside "months". Months are stored exactly as before.
+7. src/utils/dates.js (new) - date helpers that were repeated in several files.
+8. vercel.json (new) - sends every address to the app.
+
+== Decisions ==
+- Money put into a goal is not counted in Total Spent. It has its own monthly total.
+- The calendar uses each purchase's own date, not the month's budget it was added to. Purchases saved before the date field existed are counted in a note, not placed on a day.
+
+== Findings ==
+- The live site returned 404 when /plan was opened or refreshed directly. vercel.json is meant to fix that for all tabs.
+
+== Verified ==
+- Production build passes.
+- Checked at phone size (375x812) with sample data in the old format: create, edit and delete a goal, add and remove money in two months, the calendar across a year change, and saving a plan. The months data was unchanged afterwards.

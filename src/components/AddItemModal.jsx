@@ -1,9 +1,5 @@
 import { useState } from 'react';
-
-function todayString() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
+import { todayString } from '../utils/dates';
 
 export default function AddItemModal({ month, onAdd, onClose }) {
   const [form, setForm] = useState({ name: '', vendor: '', amount: '', subcategoryId: '', date: todayString() });
