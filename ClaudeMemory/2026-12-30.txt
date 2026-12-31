@@ -62,3 +62,6 @@ Will then approved putting the Envelopes and Calendar tabs on the live app.
 == Update: Tab bar raised ==
 Will said the bottom icons were too low and interfered with the iPhone. Added 24px under them (--tab-bar-gap in src/index.css).
 Will also decided the app should keep not starting new months by itself.
+
+== Update: Tab bar locked ==
+Will said the bottom tabs moved when scrolling down then up on the iPhone. The bar was fixed over a page that scrolled as a whole. Now only the area above the bar scrolls (.tab-layout and .tab-content), so the bar is outside the part that moves. Each tab opens at the top.

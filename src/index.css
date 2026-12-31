@@ -23,14 +23,13 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 15px;
-  min-height: 100vh;
 }
 
 /* Layout */
 .page {
   max-width: 780px;
   margin: 0 auto;
-  padding: 24px 20px calc(96px + var(--tab-bar-gap)); /* clears the tab bar */
+  padding: 24px 20px 40px;
 }
 
 .loading {
@@ -601,13 +600,21 @@ body {
 .income-summary-arrow { font-size: 20px; color: #4ecdc4; }
 
 
-/* Tab bar */
-.tab-bar {
+/* Tab bar, locked under the scrolling page */
+.tab-layout {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 50; /* under the panels and modals */
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tab-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* keeps the iPhone's bounce inside the page */
+}
+.tab-bar {
+  flex-shrink: 0;
   display: flex;
   justify-content: center;
   background: var(--surface);

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import ViewingPage from './pages/ViewingPage';
 import PlanningPage from './pages/PlanningPage';
 import EnvelopesPage from './pages/EnvelopesPage';
@@ -6,12 +6,17 @@ import CalendarPage from './pages/CalendarPage';
 import TabBar from './components/TabBar';
 import './index.css';
 
+// Only the area above the tab bar scrolls, so the bar can't move with the page.
+// The key gives each tab a fresh scroll area, starting at the top.
 function TabLayout() {
+  const { pathname } = useLocation();
   return (
-    <>
-      <Outlet />
+    <div className="tab-layout">
+      <div key={pathname} className="tab-content">
+        <Outlet />
+      </div>
       <TabBar />
-    </>
+    </div>
   );
 }
 
