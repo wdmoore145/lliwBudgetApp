@@ -629,12 +629,12 @@ body {
 .tab.active { color: var(--accent); }
 .tab.active .tab-icon { filter: none; opacity: 1; }
 
-/* Funds */
+/* Envelopes */
 .total-line { display: flex; justify-content: space-between; align-items: baseline; }
-.funds-empty { margin-top: 0; }
+.envelopes-empty { margin-top: 0; }
 
-.fund-list { display: flex; flex-direction: column; gap: 12px; }
-.fund-card {
+.envelope-list { display: flex; flex-direction: column; gap: 12px; }
+.envelope-card {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -647,23 +647,23 @@ body {
   text-align: left;
   cursor: pointer;
 }
-.fund-card:hover { border-color: var(--accent); }
-.fund-card .ring { margin-bottom: 0; flex-shrink: 0; }
-.fund-card-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.fund-card-name { font-weight: 500; overflow-wrap: anywhere; }
-.fund-card-total { font-size: 20px; font-weight: 700; }
+.envelope-card:hover { border-color: var(--accent); }
+.envelope-card .ring { margin-bottom: 0; flex-shrink: 0; }
+.envelope-card-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.envelope-card-name { font-weight: 500; overflow-wrap: anywhere; }
+.envelope-card-total { font-size: 20px; font-weight: 700; }
 
-.fund-history {
+.envelope-history {
   display: flex;
   flex-direction: column;
   gap: 20px;
   margin-bottom: 20px;
   overflow-y: auto;
 }
-.fund-month { display: flex; justify-content: space-between; }
-.fund-month span { color: var(--accent); font-weight: 600; }
-.fund-running-total { font-size: 13px; color: var(--text-muted); margin: 2px 0 6px; }
-.fund-entry {
+.envelope-month { display: flex; justify-content: space-between; }
+.envelope-month span { color: var(--accent); font-weight: 600; }
+.envelope-running-total { font-size: 13px; color: var(--text-muted); margin: 2px 0 6px; }
+.envelope-entry {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -671,7 +671,7 @@ body {
   border-top: 1px solid var(--border);
   font-size: 14px;
 }
-.fund-entry .btn-icon { margin-left: auto; padding: 8px; }
+.envelope-entry .btn-icon { margin-left: auto; padding: 8px; }
 
 /* Calendar */
 .calendar-nav { display: flex; align-items: center; gap: 8px; }

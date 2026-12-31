@@ -55,5 +55,6 @@ Will asked for a place to track money, such as a house fund, with an optional go
 - Production build passes.
 - Checked at phone size (375x812) with sample data in the old format: create, edit and delete a goal, add and remove money in two months, the calendar across a year change, and saving a plan. The months data was unchanged afterwards.
 
-== Update: Goals renamed to Funds ==
-The tab, its labels, the files (FundsPage, FundModal, FundRing) and the saved list ("funds") now all say Funds, because a target is optional. Claude picked the name, so Will may still change it. This happened before the tabs went live, so no saved data needed converting.
+== Update: Goals renamed to Envelopes ==
+Will chose the word "Envelope" to replace Goals. The tab, its labels, the files (EnvelopesPage, EnvelopeModal, EnvelopeRing) and the saved list ("envelopes") all use it. This happened before the tabs went live, so no saved data needed converting.
+Will then approved putting the Envelopes and Calendar tabs on the live app.

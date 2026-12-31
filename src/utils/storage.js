@@ -99,47 +99,47 @@ export function getAllItems() {
   });
 }
 
-// Funds sit beside the months rather than inside one, because they build up over time.
-// fund: { id, name, target (null when there is none), contributions: [{ id, monthKey, amount, date }] }
-export function getFunds() {
-  return load().funds || [];
+// Envelopes sit beside the months rather than inside one, because they build up over time.
+// envelope: { id, name, target (null when there is none), contributions: [{ id, monthKey, amount, date }] }
+export function getEnvelopes() {
+  return load().envelopes || [];
 }
 
-// Adds a fund, or updates the name and target of the one with the same id.
-export function saveFund({ id, name, target }) {
+// Adds an envelope, or updates the name and target of the one with the same id.
+export function saveEnvelope({ id, name, target }) {
   const data = load();
-  if (!data.funds) data.funds = [];
-  const existing = data.funds.find(f => f.id === id);
+  if (!data.envelopes) data.envelopes = [];
+  const existing = data.envelopes.find(e => e.id === id);
   if (existing) Object.assign(existing, { name, target });
-  else data.funds.push({ id: Date.now().toString(), name, target, contributions: [] });
+  else data.envelopes.push({ id: Date.now().toString(), name, target, contributions: [] });
   save(data);
 }
 
-export function deleteFund(fundId) {
+export function deleteEnvelope(envelopeId) {
   const data = load();
-  data.funds = (data.funds || []).filter(f => f.id !== fundId);
+  data.envelopes = (data.envelopes || []).filter(e => e.id !== envelopeId);
   save(data);
 }
 
-export function addContribution(fundId, contribution) {
+export function addContribution(envelopeId, contribution) {
   const data = load();
-  const fund = (data.funds || []).find(f => f.id === fundId);
-  if (!fund) return;
-  fund.contributions.push({ ...contribution, id: Date.now().toString() });
+  const envelope = (data.envelopes || []).find(e => e.id === envelopeId);
+  if (!envelope) return;
+  envelope.contributions.push({ ...contribution, id: Date.now().toString() });
   save(data);
 }
 
-export function deleteContribution(fundId, contributionId) {
+export function deleteContribution(envelopeId, contributionId) {
   const data = load();
-  const fund = (data.funds || []).find(f => f.id === fundId);
-  if (!fund) return;
-  fund.contributions = fund.contributions.filter(c => c.id !== contributionId);
+  const envelope = (data.envelopes || []).find(e => e.id === envelopeId);
+  if (!envelope) return;
+  envelope.contributions = envelope.contributions.filter(c => c.id !== contributionId);
   save(data);
 }
 
-// Total put into a fund, for one month or (with no monthKey) for all time.
-export function getFundTotal(fund, monthKey = null) {
-  return fund.contributions
+// Total put into an envelope, for one month or (with no monthKey) for all time.
+export function getEnvelopeTotal(envelope, monthKey = null) {
+  return envelope.contributions
     .filter(c => !monthKey || c.monthKey === monthKey)
     .reduce((sum, c) => sum + parseFloat(c.amount), 0);
 }

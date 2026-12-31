@@ -4,14 +4,14 @@ import {
   getMonths, getMonth, addItem, deleteItem,
   addIncome, deleteIncome, getIncomeItems, getTotalIncome,
   getSpendingBySubcategory, getItemsForSubcategory,
-  getFunds, addContribution, getFundTotal
+  getEnvelopes, addContribution, getEnvelopeTotal
 } from '../utils/storage';
 import { currentMonthKey, formatDate, todayString } from '../utils/dates';
 import AddItemModal from '../components/AddItemModal';
 import AddIncomeModal from '../components/AddIncomeModal';
 import AddMoneyModal from '../components/AddMoneyModal';
 import CategoryRing from '../components/CategoryRing';
-import FundRing from '../components/FundRing';
+import EnvelopeRing from '../components/EnvelopeRing';
 
 export default function ViewingPage() {
   const navigate = useNavigate();
@@ -26,8 +26,8 @@ export default function ViewingPage() {
   const [selectedItem, setSelectedItem] = useState(null); // expense item
   const [incomePanel, setIncomePanel] = useState(false);  // show income list
   const [selectedIncome, setSelectedIncome] = useState(null); // income entry detail
-  const [funds, setFunds] = useState(getFunds);
-  const [openFund, setOpenFund] = useState(null);   // fund being added to
+  const [envelopes, setEnvelopes] = useState(getEnvelopes);
+  const [openEnvelope, setOpenEnvelope] = useState(null);   // envelope being added to
 
   function reload(key) {
     const m = getMonth(key);
@@ -88,8 +88,8 @@ export default function ViewingPage() {
   }
 
   function handleAddMoney(amount) {
-    addContribution(openFund.id, { monthKey: selectedMonthKey, amount, date: todayString() });
-    setFunds(getFunds());
+    addContribution(openEnvelope.id, { monthKey: selectedMonthKey, amount, date: todayString() });
+    setEnvelopes(getEnvelopes());
   }
 
   function openDrilldown(sub) {
@@ -128,7 +128,7 @@ export default function ViewingPage() {
   );
 
   const incomeItems = getIncomeItems(selectedMonthKey);
-  const totalToFunds = funds.reduce((sum, f) => sum + getFundTotal(f, selectedMonthKey), 0);
+  const totalToEnvelopes = envelopes.reduce((sum, e) => sum + getEnvelopeTotal(e, selectedMonthKey), 0);
 
   return (
     <div className="page viewing-page">
@@ -205,18 +205,18 @@ export default function ViewingPage() {
           </div>
         </div>
 
-        {/* Funds */}
+        {/* Envelopes */}
         <div className="category-section">
           <div className="category-section-header">
-            <h2>Funds</h2>
-            <span className="cat-total">${totalToFunds.toFixed(2)} this month</span>
+            <h2>Envelopes</h2>
+            <span className="cat-total">${totalToEnvelopes.toFixed(2)} this month</span>
           </div>
-          {funds.length === 0 ? (
-            <button className="btn-add-category funds-empty" onClick={() => navigate('/funds')}>+ Create a fund</button>
+          {envelopes.length === 0 ? (
+            <button className="btn-add-category envelopes-empty" onClick={() => navigate('/envelopes')}>+ Create an envelope</button>
           ) : (
             <div className="ring-grid">
-              {funds.map(fund => (
-                <FundRing key={fund.id} fund={fund} monthKey={selectedMonthKey} onClick={() => setOpenFund(fund)} />
+              {envelopes.map(envelope => (
+                <EnvelopeRing key={envelope.id} envelope={envelope} monthKey={selectedMonthKey} onClick={() => setOpenEnvelope(envelope)} />
               ))}
             </div>
           )}
@@ -405,12 +405,12 @@ export default function ViewingPage() {
         />
       )}
 
-      {openFund && (
+      {openEnvelope && (
         <AddMoneyModal
-          fundName={openFund.name}
+          envelopeName={openEnvelope.name}
           monthLabel={month.label}
           onAdd={handleAddMoney}
-          onClose={() => setOpenFund(null)}
+          onClose={() => setOpenEnvelope(null)}
         />
       )}
 

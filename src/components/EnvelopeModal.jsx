@@ -1,16 +1,16 @@
 import { useState } from 'react';
 
-// Creates a fund, or edits the one passed in.
-export default function FundModal({ fund = null, onSave, onClose }) {
-  const [name, setName] = useState(fund?.name || '');
-  const [target, setTarget] = useState(fund?.target || '');
+// Creates an envelope, or edits the one passed in.
+export default function EnvelopeModal({ envelope = null, onSave, onClose }) {
+  const [name, setName] = useState(envelope?.name || '');
+  const [target, setTarget] = useState(envelope?.target || '');
   const [error, setError] = useState('');
 
   function submit(e) {
     e.preventDefault();
     if (!name.trim()) return setError('Name is required.');
     if (target !== '' && !(parseFloat(target) >= 0.01)) return setError('Enter a valid target, or leave it blank.');
-    onSave({ id: fund?.id, name: name.trim(), target: target === '' ? null : parseFloat(target).toFixed(2) });
+    onSave({ id: envelope?.id, name: name.trim(), target: target === '' ? null : parseFloat(target).toFixed(2) });
     onClose();
   }
 
@@ -18,7 +18,7 @@ export default function FundModal({ fund = null, onSave, onClose }) {
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal">
         <div className="modal-header">
-          <h2>{fund ? 'Edit Fund' : 'New Fund'}</h2>
+          <h2>{envelope ? 'Edit Envelope' : 'New Envelope'}</h2>
           <button className="btn-icon" onClick={onClose}>✕</button>
         </div>
         <form onSubmit={submit} className="modal-form">
@@ -34,7 +34,7 @@ export default function FundModal({ fund = null, onSave, onClose }) {
             </div>
           </label>
           {error && <p className="form-error">{error}</p>}
-          <button type="submit" className="btn-primary">Save Fund</button>
+          <button type="submit" className="btn-primary">Save Envelope</button>
         </form>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-// Puts money into a fund for the month being viewed on the Budget tab.
-export default function AddMoneyModal({ fundName, monthLabel, onAdd, onClose }) {
+// Puts money into an envelope for the month being viewed on the Budget tab.
+export default function AddMoneyModal({ envelopeName, monthLabel, onAdd, onClose }) {
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
 
@@ -18,7 +18,7 @@ export default function AddMoneyModal({ fundName, monthLabel, onAdd, onClose }) 
       <div className="modal">
         <div className="modal-header">
           <div>
-            <h2>Add to {fundName}</h2>
+            <h2>Add to {envelopeName}</h2>
             <span className="drilldown-subtitle">For {monthLabel}</span>
           </div>
           <button className="btn-icon" onClick={onClose}>✕</button>
