@@ -84,3 +84,46 @@ Will asked to be able to budget one month ahead, for example planning January wh
 == Verified ==
 - Production build passes.
 - Checked at phone size with sample data: planning and editing January, adding a purchase in December afterwards, a simulated January 1, and planning January when December had no plan. November, December and envelope data were unchanged by saving January.
+
+---
+
+== Summary: Monthly bills on the Calendar ==
+Added bills that repeat every month, from a + button on the Calendar tab. Built on the branch calendar-bills. Not live until Will approves it.
+
+== Request ==
+Will wants to see when bills are due, with an optional price. Examples: rent on the 1st with an amount, and a credit card on the 22nd with no amount, because credit cards aren't budgeted in the app.
+
+== Changes ==
+1. src/components/BillModal.jsx (new) - add, edit or delete a bill: name, due day, optional amount.
+2. src/components/BillRow.jsx (new) - one bill in a list. Tapping it opens the bill.
+3. src/pages/CalendarPage.jsx - the + button, bill icons on due days, bills in the selected day, and a Monthly Bills list. The month arrows moved to their own row to make room for the button.
+4. src/utils/storage.js - bills are saved in a new "bills" list beside "months". Months are stored exactly as before.
+5. src/utils/dates.js - ordinal() turns 22 into "22nd".
+
+== Decisions ==
+- A bill is only a reminder unless it is tied to the budget (see the update below).
+- A bill due on the 29th, 30th or 31st shows on the last day of shorter months.
+- A bill shows in every month, past and future. Editing or deleting it changes every month.
+
+== Verified ==
+- Production build passes.
+- Checked at phone size (375x812) with sample data in the old format: add, edit and delete bills, no amount, blank name, negative amount, several bills on one day, and February. The months data and the spending total were unchanged.
+
+== Update: Bills tied to the budget ==
+Will asked for bills like rent to go into the budget when a month's plan is saved, as both the planned and the spent amount, so anything extra in that subcategory turns red. The credit card stays a reminder.
+
+Changes:
+1. src/utils/bills.js (new) - works out which bills a plan still needs and enters them.
+2. src/components/PlanBills.jsx (new) - "Bills to add" on the Planning Page, with a tick box for each bill.
+3. src/components/BillModal.jsx - a Budget choice: Reminder only, or a subcategory. A tied bill needs an amount.
+4. src/utils/storage.js - a bill has "budget" (category and subcategory names). A month gets "billChoices" and entered purchases get "billId" once a plan with tied bills is saved.
+
+Decisions made by Claude:
+- A bill finds its subcategory by name, because subcategory ids change every month. If the name isn't in the plan, the Planning Page says the bill can't be added.
+- The planned amount becomes the total of the bills in that subcategory. It can be changed before saving.
+- A bill is entered once per month. Deleting the purchase and saving the plan again doesn't bring it back.
+- If the subcategory already has spending typed in by hand, the bill starts unticked so it isn't counted twice.
+- Changing a bill later doesn't change months where it was already entered.
+
+Verified at phone size with sample data, in a test copy combined with plan-next-month: saving December and January, saving twice, going over budget, deleting an entered bill, unticking, and renaming a subcategory. This branch by itself builds, but tied bills were only clicked through in the combined copy.
+Both branches change src/pages/PlanningPage.jsx, so whichever goes live second needs a small merge there. Every setMonth(...) in its useEffect must be openPlan(...).

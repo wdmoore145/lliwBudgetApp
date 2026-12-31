@@ -418,6 +418,8 @@ body {
 .modal-form .sub-amount-wrap:focus-within { border-color: var(--accent); }
 .modal-form .sub-amount-wrap input { background: none; border: none; }
 
+.form-hint { color: var(--text-muted); font-size: 13px; }
+
 .form-error {
   color: var(--danger);
   font-size: 13px;
@@ -693,8 +695,8 @@ body {
 .envelope-entry .btn-icon { margin-left: auto; padding: 8px; }
 
 /* Calendar */
-.calendar-nav { display: flex; align-items: center; gap: 8px; }
-.calendar-month { min-width: 124px; text-align: center; font-size: 14px; font-weight: 600; }
+.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.calendar-month { font-size: 15px; font-weight: 600; }
 
 .calendar-grid {
   display: grid;
@@ -722,3 +724,20 @@ body {
 .calendar-selected { border-color: var(--accent); }
 .calendar-amount { font-size: 11px; font-weight: 600; color: var(--text); }
 .calendar-note { margin-top: 24px; font-size: 13px; color: var(--text-muted); }
+
+/* Bills on the calendar */
+.calendar-bills { display: flex; align-items: center; gap: 1px; font-size: 14px; line-height: 1; color: var(--text); }
+.calendar-bills-more { font-size: 10px; color: var(--text-muted); }
+.bills-section { margin-top: 28px; }
+.bill-row { width: 100%; gap: 12px; color: var(--text); font: inherit; text-align: left; }
+.bill-row-icon { font-size: 20px; line-height: 1; }
+.bill-row .drilldown-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.day-bills { margin-bottom: 8px; }
+
+/* Bills on the planning page */
+.plan-bills { margin-top: 24px; }
+.plan-bills h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.plan-bill { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+.plan-bill + .plan-bill { border-top: 1px solid var(--border); }
+.plan-bill input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+.plan-bill .drilldown-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }

@@ -46,6 +46,14 @@ export function deleteItem(monthKey, itemId) {
   save(data);
 }
 
+// Every named subcategory in the newest month, as { category, subcategory } names.
+export function getSubcategoryNames() {
+  const newest = getMonths().reduce((a, b) => (a && a.key > b.key ? a : b), null);
+  return (newest?.categories || []).flatMap(c =>
+    c.subcategories.filter(s => s.name.trim()).map(s => ({ category: c.name, subcategory: s.name }))
+  );
+}
+
 // Returns items for a specific subcategory
 export function getItemsForSubcategory(monthKey, subcategoryId) {
   const month = getMonth(monthKey);
@@ -143,4 +151,27 @@ export function getEnvelopeTotal(envelope, monthKey = null) {
   return envelope.contributions
     .filter(c => !monthKey || c.monthKey === monthKey)
     .reduce((sum, c) => sum + parseFloat(c.amount), 0);
+}
+
+// Bills repeat every month, so they also sit beside the months.
+// bill: { id, name, day (1 to 31), amount (null when it isn't known), budget }
+// budget: { category, subcategory } names to enter the bill under, or null for a reminder only. See bills.js.
+export function getBills() {
+  return (load().bills || []).sort((a, b) => a.day - b.day);
+}
+
+// Adds a bill, or updates the one with the same id.
+export function saveBill({ id, name, day, amount, budget }) {
+  const data = load();
+  if (!data.bills) data.bills = [];
+  const existing = data.bills.find(b => b.id === id);
+  if (existing) Object.assign(existing, { name, day, amount, budget });
+  else data.bills.push({ id: Date.now().toString(), name, day, amount, budget });
+  save(data);
+}
+
+export function deleteBill(billId) {
+  const data = load();
+  data.bills = (data.bills || []).filter(b => b.id !== billId);
+  save(data);
 }

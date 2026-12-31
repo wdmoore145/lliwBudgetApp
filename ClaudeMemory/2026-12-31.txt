@@ -1,0 +1,11 @@
+Date: 2026-12-31
+
+== Summary ==
+Will approved putting monthly bills (calendar-bills) and planning next month early (plan-next-month) on the live app together, so January's plan picks up tied bills such as rent.
+
+== Changes ==
+- Merged both branches. The only code overlap was in src/pages/PlanningPage.jsx: every plan that opens, for this month or next, now goes through openPlan(), which fills in the planned amounts for tied bills.
+
+== Verified before going live ==
+- Production build passes.
+- With sample data on that build: adding a rent bill tied to the budget, then planning January from the Budget tab. Rent was entered once, dated 2027-01-01, as planned and spent. December and envelope data were unchanged, and the Budget tab still opened on December.
