@@ -58,3 +58,7 @@ Will asked for a place to track money, such as a house fund, with an optional go
 == Update: Goals renamed to Envelopes ==
 Will chose the word "Envelope" to replace Goals. The tab, its labels, the files (EnvelopesPage, EnvelopeModal, EnvelopeRing) and the saved list ("envelopes") all use it. This happened before the tabs went live, so no saved data needed converting.
 Will then approved putting the Envelopes and Calendar tabs on the live app.
+
+== Update: Tab bar raised ==
+Will said the bottom icons were too low and interfered with the iPhone. Added 24px under them (--tab-bar-gap in src/index.css).
+Will also decided the app should keep not starting new months by itself.
