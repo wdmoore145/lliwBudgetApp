@@ -723,3 +723,11 @@ body {
 .bill-row-icon { font-size: 20px; line-height: 1; }
 .bill-row .drilldown-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .day-bills { margin-bottom: 8px; }
+
+/* Bills on the planning page */
+.plan-bills { margin-top: 24px; }
+.plan-bills h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.plan-bill { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+.plan-bill + .plan-bill { border-top: 1px solid var(--border); }
+.plan-bill input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+.plan-bill .drilldown-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }

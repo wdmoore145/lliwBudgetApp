@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMonths, saveMonth } from '../utils/storage';
+import { getBills, getMonths, saveMonth } from '../utils/storage';
+import { enterBills, getPendingBills, planForBills } from '../utils/bills';
+import PlanBills from '../components/PlanBills';
 import { currentMonthKey, formatMonth } from '../utils/dates';
 
 function generateId() {
@@ -29,18 +31,31 @@ export default function PlanningPage() {
   const navigate = useNavigate();
   const [month, setMonth] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [bills] = useState(getBills);
+  const [billTicks, setBillTicks] = useState({}); // { billId: true or false } for bills ticked or unticked here
 
   useEffect(() => {
     const key = currentMonthKey();
     const months = getMonths();
     const existing = months.find(m => m.key === key);
     if (existing) {
-      setMonth(existing);
+      openPlan(existing);
     } else {
       const last = months[months.length - 1] || null;
-      setMonth(blankMonth(key, last));
+      openPlan(blankMonth(key, last));
     }
   }, []);
+
+  // Fills in the planned amounts for bills that saving will enter. They can still be changed on the page.
+  function openPlan(plan) {
+    setMonth(planForBills(plan, getPendingBills(plan, bills)));
+  }
+
+  function toggleBill(billId, ticked) {
+    const ticks = { ...billTicks, [billId]: ticked };
+    setBillTicks(ticks);
+    setMonth(planForBills(month, getPendingBills(month, bills, ticks)));
+  }
 
   function addCategory() {
     setMonth(m => ({
@@ -100,11 +115,13 @@ export default function PlanningPage() {
 
   function handleSave() {
     setSaving(true);
-    saveMonth(month);
+    saveMonth(enterBills(month, pendingBills));
     setTimeout(() => navigate('/'), 300);
   }
 
   if (!month) return <div className="loading">Loading...</div>;
+
+  const pendingBills = getPendingBills(month, bills, billTicks);
 
   const totalAllocated = month.categories
     .flatMap(c => c.subcategories)
@@ -161,6 +178,8 @@ export default function PlanningPage() {
       </div>
 
       <button className="btn-add-category" onClick={addCategory}>+ Add Category</button>
+
+      <PlanBills pendingBills={pendingBills} onToggle={toggleBill} />
 
       <div className="planning-actions">
         <button className="btn-primary" onClick={handleSave} disabled={saving}>

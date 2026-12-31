@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { getAllItems, getBills, saveBill, deleteBill } from '../utils/storage';
-import { currentMonthKey, formatDate, formatMonth, ordinal, shiftMonth, toDateString, todayString } from '../utils/dates';
+import { getAllItems, getBills, saveBill, deleteBill, getSubcategoryNames } from '../utils/storage';
+import { currentMonthKey, dueDate, formatDate, formatMonth, ordinal, shiftMonth, toDateString, todayString } from '../utils/dates';
 import { getIcon } from '../utils/icons';
 import BillModal from '../components/BillModal';
 import BillRow from '../components/BillRow';
@@ -35,10 +35,12 @@ export default function CalendarPage() {
   const dayItems = items.filter(i => i.date === selectedDay);
   const dayBills = selectedDay ? billsDueOn(selectedDay) : [];
 
-  // A bill due on the 31st falls on the last day of a shorter month.
   function billsDueOn(day) {
-    const dayNumber = Number(day.slice(8));
-    return bills.filter(b => Math.min(b.day, daysInMonth) === dayNumber);
+    return bills.filter(b => dueDate(b.day, monthKey) === day);
+  }
+
+  function billNote(bill) {
+    return dayItems.some(i => i.billId === bill.id) ? 'Bill due · in the budget' : 'Bill due';
   }
 
   function handleSaveBill(bill) {
@@ -47,7 +49,7 @@ export default function CalendarPage() {
   }
 
   function handleDeleteBill(bill) {
-    if (!window.confirm(`Delete ${bill.name}? It will be removed from every month.`)) return;
+    if (!window.confirm(`Delete ${bill.name}? It will come off the calendar in every month. Spending already in a budget stays.`)) return;
     deleteBill(bill.id);
     setEditingBill(null);
     setBills(getBills());
@@ -117,7 +119,7 @@ export default function CalendarPage() {
           </div>
           {dayBills.length > 0 && (
             <ul className="drilldown-list day-bills">
-              {dayBills.map(bill => <BillRow key={bill.id} bill={bill} note="Bill due" onOpen={setEditingBill} />)}
+              {dayBills.map(bill => <BillRow key={bill.id} bill={bill} note={billNote(bill)} onOpen={setEditingBill} />)}
             </ul>
           )}
           {dayItems.length === 0 ? (
@@ -165,6 +167,7 @@ export default function CalendarPage() {
         <BillModal
           bill={editingBill === 'new' ? null : editingBill}
           defaultDay={selectedDay ? Number(selectedDay.slice(8)) : 1}
+          budgetPlaces={getSubcategoryNames()}
           onSave={handleSaveBill}
           onDelete={handleDeleteBill}
           onClose={() => setEditingBill(null)}
