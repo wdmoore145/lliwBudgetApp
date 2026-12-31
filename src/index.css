@@ -280,25 +280,56 @@ body {
 .category-section-header h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
 .cat-total { font-size: 13px; color: var(--text-muted); }
 
-.subcategory-cards { display: flex; flex-direction: column; gap: 10px; }
-
-.sub-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  transition: border-color 0.2s;
+/* Subcategory rings */
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 12px 8px;
 }
-.sub-card.over-budget { border-color: rgba(255, 92, 92, 0.4); }
 
-.sub-card-top {
+.ring-tile {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 10px;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 4px;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
 }
-.sub-card-name { font-size: 15px; font-weight: 500; }
-.sub-card-amounts { font-size: 14px; }
+.ring-tile:hover { background: var(--surface); }
+.ring-tile:focus-visible { outline: 2px solid var(--accent); }
+
+.ring { position: relative; width: 76px; height: 76px; margin-bottom: 8px; }
+.ring svg { display: block; transform: rotate(-90deg); } /* start the ring at 12 o'clock */
+.ring-track { fill: var(--surface); stroke: var(--surface2); }
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.ring-fill.ring-over { stroke: var(--danger); }
+.ring-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ring-name { max-width: 100%; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.ring-spent { font-size: 13px; margin-top: 2px; }
+.ring-allowed { font-size: 12px; color: var(--text-muted); }
+
 .amount-over { color: var(--danger); font-weight: 600; }
 .amount-slash { color: var(--text-muted); margin: 0 1px; }
 .amount-allowed { color: var(--text-muted); }
@@ -309,13 +340,6 @@ body {
   border-radius: 99px;
   overflow: hidden;
 }
-.progress-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 99px;
-  transition: width 0.4s ease;
-}
-.progress-fill.progress-over { background: var(--danger); }
 
 /* Modal */
 .modal-overlay {
@@ -387,15 +411,6 @@ body {
   color: var(--danger);
   font-size: 13px;
   margin-top: -6px;
-}
-
-/* Clickable sub-card */
-.sub-card-clickable {
-  cursor: pointer;
-}
-.sub-card-clickable:hover {
-  border-color: var(--accent);
-  background: var(--surface2);
 }
 
 /* Drilldown panel */

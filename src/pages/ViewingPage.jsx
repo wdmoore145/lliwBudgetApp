@@ -7,6 +7,7 @@ import {
 } from '../utils/storage';
 import AddItemModal from '../components/AddItemModal';
 import AddIncomeModal from '../components/AddIncomeModal';
+import CategoryRing from '../components/CategoryRing';
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
@@ -208,35 +209,16 @@ export default function ViewingPage() {
                 <h2>{cat.name}</h2>
                 <span className="cat-total">${catSpent.toFixed(2)} / ${catAllocated.toFixed(2)}</span>
               </div>
-              <div className="subcategory-cards">
-                {cat.subcategories.map(sub => {
-                  const spent = spending[sub.id] || 0;
-                  const allocated = parseFloat(sub.allocated) || 0;
-                  const pct = allocated > 0 ? Math.min((spent / allocated) * 100, 100) : 0;
-                  const over = allocated > 0 && spent > allocated;
-                  return (
-                    <div
-                      key={sub.id}
-                      className={`sub-card sub-card-clickable ${over ? 'over-budget' : ''}`}
-                      onClick={() => openDrilldown(sub)}
-                    >
-                      <div className="sub-card-top">
-                        <span className="sub-card-name">{sub.name}</span>
-                        <span className="sub-card-amounts">
-                          <span className={over ? 'amount-over' : ''}>${spent.toFixed(2)}</span>
-                          <span className="amount-slash"> / </span>
-                          <span className="amount-allowed">${allocated.toFixed(2)}</span>
-                        </span>
-                      </div>
-                      <div className="progress-track">
-                        <div
-                          className={`progress-fill ${over ? 'progress-over' : ''}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="ring-grid">
+                {cat.subcategories.map(sub => (
+                  <CategoryRing
+                    key={sub.id}
+                    name={sub.name}
+                    spent={spending[sub.id] || 0}
+                    allocated={parseFloat(sub.allocated) || 0}
+                    onClick={() => openDrilldown(sub)}
+                  />
+                ))}
               </div>
             </div>
           );

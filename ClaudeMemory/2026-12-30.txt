@@ -1,0 +1,27 @@
+Date: 2026-12-30
+
+== Summary ==
+Replaced the subcategory progress bars on the Viewing Page with icons that have a ring around them.
+
+== Request ==
+Will asked for an icon with a ring going around it instead of the bars, then asked to push it to test the Vercel update.
+
+== Changes ==
+1. src/components/CategoryRing.jsx (new) - one subcategory: icon, ring, name, spent and allowed amounts.
+2. src/utils/icons.js (new) - picks an icon from the words in the subcategory name.
+3. src/pages/ViewingPage.jsx - shows a grid of rings under each category heading instead of bar cards.
+4. src/index.css - added ring styles, removed the old bar card styles.
+
+== Decisions ==
+- Each subcategory gets a ring, since that is where the bars were. Category headings and totals are unchanged.
+- The ring fills green as money is spent and turns fully red when over budget, same rules as the old bars.
+- The Total Spent bar at the top stays a bar, because it shows spent, allocated and income together.
+- Icons are worked out from the name and never saved, so existing saved budgets need no changes.
+- Names that match no icon show their first letter.
+
+== Verified ==
+- Production build passes.
+- Checked at phone size (375x812) with sample data: partly spent, fully spent, over budget, no budget, blank name. Tapping a ring opens its item list.
+
+== Next Session Ideas ==
+- Let Will choose the icon for each subcategory on the Planning Page.
