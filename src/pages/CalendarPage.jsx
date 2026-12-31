@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { getAllItems } from '../utils/storage';
-import { currentMonthKey, formatDate, formatMonth, shiftMonth, toDateString, todayString } from '../utils/dates';
+import { getAllItems, getBills, saveBill, deleteBill } from '../utils/storage';
+import { currentMonthKey, formatDate, formatMonth, ordinal, shiftMonth, toDateString, todayString } from '../utils/dates';
+import { getIcon } from '../utils/icons';
+import BillModal from '../components/BillModal';
+import BillRow from '../components/BillRow';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MAX_BILL_ICONS = 2; // what fits in a day square on a phone
 
 function sumAmounts(items) {
   return items.reduce((sum, item) => sum + parseFloat(item.amount), 0);
@@ -18,6 +22,8 @@ export default function CalendarPage() {
   const [items] = useState(getAllItems);
   const [monthKey, setMonthKey] = useState(currentMonthKey);
   const [selectedDay, setSelectedDay] = useState(todayString);
+  const [bills, setBills] = useState(getBills);
+  const [editingBill, setEditingBill] = useState(null); // bill being edited, or 'new'
 
   const [year, month] = monthKey.split('-').map(Number);
   const leadingBlanks = new Date(year, month - 1, 1).getDay();
@@ -27,6 +33,25 @@ export default function CalendarPage() {
   const monthTotal = sumAmounts(items.filter(i => i.date?.startsWith(monthKey)));
   const undated = items.filter(i => !i.date);
   const dayItems = items.filter(i => i.date === selectedDay);
+  const dayBills = selectedDay ? billsDueOn(selectedDay) : [];
+
+  // A bill due on the 31st falls on the last day of a shorter month.
+  function billsDueOn(day) {
+    const dayNumber = Number(day.slice(8));
+    return bills.filter(b => Math.min(b.day, daysInMonth) === dayNumber);
+  }
+
+  function handleSaveBill(bill) {
+    saveBill(bill);
+    setBills(getBills());
+  }
+
+  function handleDeleteBill(bill) {
+    if (!window.confirm(`Delete ${bill.name}? It will be removed from every month.`)) return;
+    deleteBill(bill.id);
+    setEditingBill(null);
+    setBills(getBills());
+  }
 
   function changeMonth(offset) {
     const key = shiftMonth(monthKey, offset);
@@ -38,11 +63,7 @@ export default function CalendarPage() {
     <div className="page">
       <header className="page-header">
         <h1>Calendar</h1>
-        <div className="calendar-nav">
-          <button className="btn-secondary" onClick={() => changeMonth(-1)} aria-label="Previous month">‹</button>
-          <span className="calendar-month">{formatMonth(monthKey)}</span>
-          <button className="btn-secondary" onClick={() => changeMonth(1)} aria-label="Next month">›</button>
-        </div>
+        <button className="btn-fab" onClick={() => setEditingBill('new')} title="Add bill">+</button>
       </header>
 
       <div className="total-summary total-line">
@@ -50,10 +71,17 @@ export default function CalendarPage() {
         <strong>${monthTotal.toFixed(2)}</strong>
       </div>
 
+      <div className="calendar-nav">
+        <button className="btn-secondary" onClick={() => changeMonth(-1)} aria-label="Previous month">‹</button>
+        <span className="calendar-month">{formatMonth(monthKey)}</span>
+        <button className="btn-secondary" onClick={() => changeMonth(1)} aria-label="Next month">›</button>
+      </div>
+
       <div className="calendar-grid">
         {WEEKDAYS.map(day => <span key={day} className="calendar-weekday">{day}</span>)}
         {days.map((day, i) => {
           const spentItems = items.filter(item => item.date === day);
+          const dueBills = billsDueOn(day);
           const classes = ['calendar-day'];
           if (day === todayString()) classes.push('calendar-today');
           if (day === selectedDay) classes.push('calendar-selected');
@@ -67,6 +95,14 @@ export default function CalendarPage() {
               aria-pressed={day === selectedDay}
             >
               <span>{i + 1}</span>
+              {dueBills.length > 0 && (
+                <span className="calendar-bills" role="img" aria-label={`Due: ${dueBills.map(b => b.name).join(', ')}`}>
+                  {dueBills.slice(0, MAX_BILL_ICONS).map(b => <span key={b.id}>{getIcon(b.name)}</span>)}
+                  {dueBills.length > MAX_BILL_ICONS && (
+                    <span className="calendar-bills-more">+{dueBills.length - MAX_BILL_ICONS}</span>
+                  )}
+                </span>
+              )}
               {spentItems.length > 0 && <span className="calendar-amount">{shortAmount(sumAmounts(spentItems))}</span>}
             </button>
           );
@@ -77,8 +113,13 @@ export default function CalendarPage() {
         <section>
           <div className="category-section-header">
             <h2>{formatDate(selectedDay)}</h2>
-            <span className="cat-total">${sumAmounts(dayItems).toFixed(2)}</span>
+            <span className="cat-total">${sumAmounts(dayItems).toFixed(2)} spent</span>
           </div>
+          {dayBills.length > 0 && (
+            <ul className="drilldown-list day-bills">
+              {dayBills.map(bill => <BillRow key={bill.id} bill={bill} note="Bill due" onOpen={setEditingBill} />)}
+            </ul>
+          )}
           {dayItems.length === 0 ? (
             <p className="drilldown-empty">Nothing spent on this day.</p>
           ) : (
@@ -99,10 +140,35 @@ export default function CalendarPage() {
         </section>
       )}
 
+      <section className="bills-section">
+        <div className="category-section-header">
+          <h2>Monthly bills</h2>
+        </div>
+        {bills.length === 0 ? (
+          <p className="drilldown-empty">No bills yet. Tap + to add one, such as rent.</p>
+        ) : (
+          <ul className="drilldown-list">
+            {bills.map(bill => (
+              <BillRow key={bill.id} bill={bill} note={`Due on the ${ordinal(bill.day)}`} onOpen={setEditingBill} />
+            ))}
+          </ul>
+        )}
+      </section>
+
       {undated.length > 0 && (
         <p className="calendar-note">
           Not shown: {undated.length} older purchase{undated.length !== 1 ? 's' : ''} with no date (${sumAmounts(undated).toFixed(2)}).
         </p>
+      )}
+
+      {editingBill && (
+        <BillModal
+          bill={editingBill === 'new' ? null : editingBill}
+          defaultDay={selectedDay ? Number(selectedDay.slice(8)) : 1}
+          onSave={handleSaveBill}
+          onDelete={handleDeleteBill}
+          onClose={() => setEditingBill(null)}
+        />
       )}
     </div>
   );

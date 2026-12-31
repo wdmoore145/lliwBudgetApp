@@ -65,3 +65,28 @@ Will also decided the app should keep not starting new months by itself.
 
 == Update: Tab bar locked ==
 Will said the bottom tabs moved when scrolling down then up on the iPhone. The bar was fixed over a page that scrolled as a whole. Now only the area above the bar scrolls (.tab-layout and .tab-content), so the bar is outside the part that moves. Each tab opens at the top.
+
+---
+
+== Summary: Monthly bills on the Calendar ==
+Added bills that repeat every month, from a + button on the Calendar tab. Built on the branch calendar-bills. Not live until Will approves it.
+
+== Request ==
+Will wants to see when bills are due, with an optional price. Examples: rent on the 1st with an amount, and a credit card on the 22nd with no amount, because credit cards aren't budgeted in the app.
+
+== Changes ==
+1. src/components/BillModal.jsx (new) - add, edit or delete a bill: name, due day, optional amount.
+2. src/components/BillRow.jsx (new) - one bill in a list. Tapping it opens the bill.
+3. src/pages/CalendarPage.jsx - the + button, bill icons on due days, bills in the selected day, and a Monthly Bills list. The month arrows moved to their own row to make room for the button.
+4. src/utils/storage.js - bills are saved in a new "bills" list beside "months". Months are stored exactly as before.
+5. src/utils/dates.js - ordinal() turns 22 into "22nd".
+
+== Decisions ==
+- Claude's choice, to confirm with Will: no bill counts as spending, even with an amount. Otherwise rent would count twice if it is also added as a purchase.
+- A bill due on the 29th, 30th or 31st shows on the last day of shorter months.
+- A bill shows in every month, past and future. Editing or deleting it changes every month.
+
+== Verified ==
+- Production build passes.
+- Checked at phone size (375x812) with sample data in the old format: add, edit and delete bills, no amount, blank name, negative amount, several bills on one day, and February. The months data and the spending total were unchanged.
+- The code also combines cleanly with the branch plan-next-month.

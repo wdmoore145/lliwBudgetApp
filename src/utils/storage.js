@@ -143,3 +143,25 @@ export function getEnvelopeTotal(envelope, monthKey = null) {
     .filter(c => !monthKey || c.monthKey === monthKey)
     .reduce((sum, c) => sum + parseFloat(c.amount), 0);
 }
+
+// Bills repeat every month, so they also sit beside the months. They are reminders and never count as spending.
+// bill: { id, name, day (1 to 31), amount (null when it isn't known) }
+export function getBills() {
+  return (load().bills || []).sort((a, b) => a.day - b.day);
+}
+
+// Adds a bill, or updates the one with the same id.
+export function saveBill({ id, name, day, amount }) {
+  const data = load();
+  if (!data.bills) data.bills = [];
+  const existing = data.bills.find(b => b.id === id);
+  if (existing) Object.assign(existing, { name, day, amount });
+  else data.bills.push({ id: Date.now().toString(), name, day, amount });
+  save(data);
+}
+
+export function deleteBill(billId) {
+  const data = load();
+  data.bills = (data.bills || []).filter(b => b.id !== billId);
+  save(data);
+}
