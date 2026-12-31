@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 const TABS = [
   { to: '/', icon: '💵', label: 'Budget' },
-  { to: '/goals', icon: '🎯', label: 'Goals' },
+  { to: '/funds', icon: '💰', label: 'Funds' },
   { to: '/calendar', icon: '📅', label: 'Calendar' },
 ];
 

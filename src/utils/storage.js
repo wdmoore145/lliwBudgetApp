@@ -99,47 +99,47 @@ export function getAllItems() {
   });
 }
 
-// Goals sit beside the months rather than inside one, because they build up over time.
-// goal: { id, name, target (null when there is none), contributions: [{ id, monthKey, amount, date }] }
-export function getGoals() {
-  return load().goals || [];
+// Funds sit beside the months rather than inside one, because they build up over time.
+// fund: { id, name, target (null when there is none), contributions: [{ id, monthKey, amount, date }] }
+export function getFunds() {
+  return load().funds || [];
 }
 
-// Adds a goal, or updates the name and target of the one with the same id.
-export function saveGoal({ id, name, target }) {
+// Adds a fund, or updates the name and target of the one with the same id.
+export function saveFund({ id, name, target }) {
   const data = load();
-  if (!data.goals) data.goals = [];
-  const existing = data.goals.find(g => g.id === id);
+  if (!data.funds) data.funds = [];
+  const existing = data.funds.find(f => f.id === id);
   if (existing) Object.assign(existing, { name, target });
-  else data.goals.push({ id: Date.now().toString(), name, target, contributions: [] });
+  else data.funds.push({ id: Date.now().toString(), name, target, contributions: [] });
   save(data);
 }
 
-export function deleteGoal(goalId) {
+export function deleteFund(fundId) {
   const data = load();
-  data.goals = (data.goals || []).filter(g => g.id !== goalId);
+  data.funds = (data.funds || []).filter(f => f.id !== fundId);
   save(data);
 }
 
-export function addContribution(goalId, contribution) {
+export function addContribution(fundId, contribution) {
   const data = load();
-  const goal = (data.goals || []).find(g => g.id === goalId);
-  if (!goal) return;
-  goal.contributions.push({ ...contribution, id: Date.now().toString() });
+  const fund = (data.funds || []).find(f => f.id === fundId);
+  if (!fund) return;
+  fund.contributions.push({ ...contribution, id: Date.now().toString() });
   save(data);
 }
 
-export function deleteContribution(goalId, contributionId) {
+export function deleteContribution(fundId, contributionId) {
   const data = load();
-  const goal = (data.goals || []).find(g => g.id === goalId);
-  if (!goal) return;
-  goal.contributions = goal.contributions.filter(c => c.id !== contributionId);
+  const fund = (data.funds || []).find(f => f.id === fundId);
+  if (!fund) return;
+  fund.contributions = fund.contributions.filter(c => c.id !== contributionId);
   save(data);
 }
 
-// Total put into a goal, for one month or (with no monthKey) for all time.
-export function getGoalTotal(goal, monthKey = null) {
-  return goal.contributions
+// Total put into a fund, for one month or (with no monthKey) for all time.
+export function getFundTotal(fund, monthKey = null) {
+  return fund.contributions
     .filter(c => !monthKey || c.monthKey === monthKey)
     .reduce((sum, c) => sum + parseFloat(c.amount), 0);
 }

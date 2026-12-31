@@ -4,14 +4,14 @@ import {
   getMonths, getMonth, addItem, deleteItem,
   addIncome, deleteIncome, getIncomeItems, getTotalIncome,
   getSpendingBySubcategory, getItemsForSubcategory,
-  getGoals, addContribution, getGoalTotal
+  getFunds, addContribution, getFundTotal
 } from '../utils/storage';
 import { currentMonthKey, formatDate, todayString } from '../utils/dates';
 import AddItemModal from '../components/AddItemModal';
 import AddIncomeModal from '../components/AddIncomeModal';
 import AddMoneyModal from '../components/AddMoneyModal';
 import CategoryRing from '../components/CategoryRing';
-import GoalRing from '../components/GoalRing';
+import FundRing from '../components/FundRing';
 
 export default function ViewingPage() {
   const navigate = useNavigate();
@@ -26,8 +26,8 @@ export default function ViewingPage() {
   const [selectedItem, setSelectedItem] = useState(null); // expense item
   const [incomePanel, setIncomePanel] = useState(false);  // show income list
   const [selectedIncome, setSelectedIncome] = useState(null); // income entry detail
-  const [goals, setGoals] = useState(getGoals);
-  const [fundingGoal, setFundingGoal] = useState(null);   // goal being added to
+  const [funds, setFunds] = useState(getFunds);
+  const [openFund, setOpenFund] = useState(null);   // fund being added to
 
   function reload(key) {
     const m = getMonth(key);
@@ -88,8 +88,8 @@ export default function ViewingPage() {
   }
 
   function handleAddMoney(amount) {
-    addContribution(fundingGoal.id, { monthKey: selectedMonthKey, amount, date: todayString() });
-    setGoals(getGoals());
+    addContribution(openFund.id, { monthKey: selectedMonthKey, amount, date: todayString() });
+    setFunds(getFunds());
   }
 
   function openDrilldown(sub) {
@@ -128,7 +128,7 @@ export default function ViewingPage() {
   );
 
   const incomeItems = getIncomeItems(selectedMonthKey);
-  const totalToGoals = goals.reduce((sum, g) => sum + getGoalTotal(g, selectedMonthKey), 0);
+  const totalToFunds = funds.reduce((sum, f) => sum + getFundTotal(f, selectedMonthKey), 0);
 
   return (
     <div className="page viewing-page">
@@ -205,18 +205,18 @@ export default function ViewingPage() {
           </div>
         </div>
 
-        {/* Goals */}
+        {/* Funds */}
         <div className="category-section">
           <div className="category-section-header">
-            <h2>Goals</h2>
-            <span className="cat-total">${totalToGoals.toFixed(2)} this month</span>
+            <h2>Funds</h2>
+            <span className="cat-total">${totalToFunds.toFixed(2)} this month</span>
           </div>
-          {goals.length === 0 ? (
-            <button className="btn-add-category goals-empty" onClick={() => navigate('/goals')}>+ Create a goal</button>
+          {funds.length === 0 ? (
+            <button className="btn-add-category funds-empty" onClick={() => navigate('/funds')}>+ Create a fund</button>
           ) : (
             <div className="ring-grid">
-              {goals.map(goal => (
-                <GoalRing key={goal.id} goal={goal} monthKey={selectedMonthKey} onClick={() => setFundingGoal(goal)} />
+              {funds.map(fund => (
+                <FundRing key={fund.id} fund={fund} monthKey={selectedMonthKey} onClick={() => setOpenFund(fund)} />
               ))}
             </div>
           )}
@@ -405,12 +405,12 @@ export default function ViewingPage() {
         />
       )}
 
-      {fundingGoal && (
+      {openFund && (
         <AddMoneyModal
-          goalName={fundingGoal.name}
+          fundName={openFund.name}
           monthLabel={month.label}
           onAdd={handleAddMoney}
-          onClose={() => setFundingGoal(null)}
+          onClose={() => setOpenFund(null)}
         />
       )}
 
