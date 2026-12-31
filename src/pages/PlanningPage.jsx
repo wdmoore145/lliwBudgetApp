@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getMonths, saveMonth } from '../utils/storage';
-import { currentMonthKey, formatMonth } from '../utils/dates';
+import { currentMonthKey, formatMonth, shiftMonth } from '../utils/dates';
 
 function generateId() {
   return Math.random().toString(36).slice(2, 9);
@@ -25,20 +25,24 @@ function blankMonth(key, prefill = null) {
   };
 }
 
+// Plans the current month, or next month when its key is in the address (/plan/2027-01).
 export default function PlanningPage() {
   const navigate = useNavigate();
+  const { monthKey } = useParams();
   const [month, setMonth] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const key = currentMonthKey();
+    const current = currentMonthKey();
+    const key = monthKey === shiftMonth(current, 1) ? monthKey : current;
     const months = getMonths();
     const existing = months.find(m => m.key === key);
     if (existing) {
       setMonth(existing);
     } else {
-      const last = months[months.length - 1] || null;
-      setMonth(blankMonth(key, last));
+      // Start from the plan before this one, or the earliest plan if there is nothing before it
+      const previous = months.filter(m => m.key < key).pop() || months[0] || null;
+      setMonth(blankMonth(key, previous));
     }
   }, []);
 

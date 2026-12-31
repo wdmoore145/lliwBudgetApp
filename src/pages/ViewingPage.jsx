@@ -6,7 +6,7 @@ import {
   getSpendingBySubcategory, getItemsForSubcategory,
   getEnvelopes, addContribution, getEnvelopeTotal
 } from '../utils/storage';
-import { currentMonthKey, formatDate, todayString } from '../utils/dates';
+import { currentMonthKey, formatDate, formatMonth, shiftMonth, todayString } from '../utils/dates';
 import AddItemModal from '../components/AddItemModal';
 import AddIncomeModal from '../components/AddIncomeModal';
 import AddMoneyModal from '../components/AddMoneyModal';
@@ -43,9 +43,8 @@ export default function ViewingPage() {
       navigate('/plan');
       return;
     }
-    const key = currentMonthKey();
-    const exists = months.find(m => m.key === key);
-    const activeKey = exists ? key : months[months.length - 1].key;
+    // Open on the current month, or the latest one before it. A month planned early waits its turn.
+    const activeKey = (months.filter(m => m.key <= currentMonthKey()).pop() || months[0]).key;
     setSelectedMonthKey(activeKey);
     reload(activeKey);
   }, []);
@@ -127,6 +126,10 @@ export default function ViewingPage() {
     c.subcategories.map(s => ({ ...s, categoryName: c.name }))
   );
 
+  const nextMonthKey = shiftMonth(currentMonthKey(), 1);
+  const nextMonthPlanned = allMonths.some(m => m.key === nextMonthKey);
+  const viewingFutureMonth = selectedMonthKey > currentMonthKey();
+
   const incomeItems = getIncomeItems(selectedMonthKey);
   const totalToEnvelopes = envelopes.reduce((sum, e) => sum + getEnvelopeTotal(e, selectedMonthKey), 0);
 
@@ -146,10 +149,20 @@ export default function ViewingPage() {
           </select>
         </div>
         <div className="header-right">
-          <button className="btn-secondary" onClick={() => navigate('/plan')}>Edit Plan</button>
+          <button className="btn-secondary" onClick={() => navigate(viewingFutureMonth ? `/plan/${selectedMonthKey}` : '/plan')}>Edit Plan</button>
           <button className="btn-fab" onClick={() => setShowModal(true)} title="Add item">+</button>
         </div>
       </header>
+
+      {viewingFutureMonth ? (
+        <p className="next-month-note">
+          {month.label} hasn't started yet. Anything you add here counts toward {month.label}.
+        </p>
+      ) : (
+        <button className="btn-secondary btn-next-month" onClick={() => navigate(`/plan/${nextMonthKey}`)}>
+          {nextMonthPlanned ? 'Edit' : 'Plan'} {formatMonth(nextMonthKey)}{nextMonthPlanned ? ' Plan' : ''}
+        </button>
+      )}
 
       {/* Total summary */}
       <div className="total-summary">

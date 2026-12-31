@@ -12,8 +12,9 @@ function save(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+// Oldest first, whatever order the months were planned in.
 export function getMonths() {
-  return load().months;
+  return load().months.sort((a, b) => a.key.localeCompare(b.key));
 }
 
 export function getMonth(monthKey) {

@@ -31,6 +31,7 @@ export default function App() {
         </Route>
         {/* No tab bar here: switching tabs mid-edit would lose unsaved changes */}
         <Route path="/plan" element={<PlanningPage />} />
+        <Route path="/plan/:monthKey" element={<PlanningPage />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>

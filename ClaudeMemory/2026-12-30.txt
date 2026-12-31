@@ -65,3 +65,22 @@ Will also decided the app should keep not starting new months by itself.
 
 == Update: Tab bar locked ==
 Will said the bottom tabs moved when scrolling down then up on the iPhone. The bar was fixed over a page that scrolled as a whole. Now only the area above the bar scrolls (.tab-layout and .tab-content), so the bar is outside the part that moves. Each tab opens at the top.
+
+---
+
+== Summary: Plan next month early ==
+Will asked to be able to budget one month ahead, for example planning January while it is still December. Built on the branch plan-next-month.
+
+== Changes ==
+1. src/pages/ViewingPage.jsx - a "Plan January 2027" button (always the next month). It becomes "Edit January 2027 Plan" once saved. Viewing a month that hasn't started shows a note that anything added counts toward that month, and Edit Plan edits that month.
+2. src/pages/PlanningPage.jsx, src/App.jsx - /plan/2027-01 plans next month. Any other month in the address falls back to the current one.
+3. src/utils/storage.js - months are read in date order. Saved data keeps the same format.
+
+== Decisions ==
+- The current month stays in use until the new one begins, so purchases and envelope money keep going to December.
+- A month planned early opens by itself once it begins. A month that wasn't planned still needs Edit Plan and save, as Will chose.
+- A new plan copies the categories and amounts from the month before it.
+
+== Verified ==
+- Production build passes.
+- Checked at phone size with sample data: planning and editing January, adding a purchase in December afterwards, a simulated January 1, and planning January when December had no plan. November, December and envelope data were unchanged by saving January.

@@ -130,6 +130,16 @@ body {
   cursor: pointer;
 }
 
+/* Planning next month early */
+.btn-next-month { width: 100%; margin-bottom: 16px; }
+.next-month-note {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
 /* Planning page */
 .categories-list { display: flex; flex-direction: column; gap: 16px; }
 
